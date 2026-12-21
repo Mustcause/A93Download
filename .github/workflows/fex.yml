@@ -1,0 +1,31 @@
+name: Build FEX
+
+# Only runs when started by hand.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build cmake python3 zip
+      - name: Build from FEX source
+        run: |
+          set -o pipefail
+          fex/build.sh "$RUNNER_TEMP/work" "$RUNNER_TEMP/out" | tee "$RUNNER_TEMP/build.log"
+          tail -n 4 "$RUNNER_TEMP/build.log" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: fex
+          path: ${{ runner.temp }}/out/*.zip
+          if-no-files-found: error
