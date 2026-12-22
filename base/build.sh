@@ -38,7 +38,7 @@ TERMUX_PACKAGES="alsa-lib pulseaudio fontconfig freetype libgnutls libgmp glib
   gstreamer gst-plugins-base gst-plugins-good gst-plugins-bad gst-plugins-ugly sdl2
   libx11 libxext libxcursor libxfixes libxi libxrandr libxrender libxcomposite libxcb
   libxshmfence libxau libxdmcp xorgproto libdrm libandroid-shmem vulkan-loader-generic
-  zstd libc++ ca-certificates openssl ttf-dejavu"
+  zstd libc++ ca-certificates openssl ttf-dejavu termux-licenses"
 
 here=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$1" "$2"
