@@ -21,10 +21,13 @@ jobs:
           df -h /
       - name: Install build tools
         run: |
+          sudo dpkg --add-architecture i386
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential autoconf automake libtool pkg-config flex bison gettext \
-            mingw-w64 libfreetype-dev libpng-dev zlib1g-dev python3 unzip wget xz-utils zstd
+            mingw-w64 gcc-multilib g++-multilib python3 unzip wget xz-utils zstd \
+            libfreetype-dev libpng-dev zlib1g-dev \
+            libfreetype-dev:i386 libpng-dev:i386 zlib1g-dev:i386
       - name: Build from source
         run: |
           set -o pipefail
