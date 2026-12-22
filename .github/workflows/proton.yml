@@ -1,0 +1,38 @@
+name: Build Proton
+
+# Only runs when started by hand.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
+          df -h /
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential autoconf automake libtool pkg-config flex bison gettext \
+            mingw-w64 libfreetype-dev libpng-dev zlib1g-dev python3 unzip wget xz-utils zstd
+      - name: Build from source
+        run: |
+          set -o pipefail
+          proton/build.sh "$RUNNER_TEMP/work" "$RUNNER_TEMP/out" | tee "$RUNNER_TEMP/build.log"
+          tail -n 2 "$RUNNER_TEMP/build.log" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: proton
+          path: ${{ runner.temp }}/out/*.wcp
+          compression-level: 0
+          if-no-files-found: error
